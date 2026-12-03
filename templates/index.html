@@ -62,9 +62,9 @@
             {% if listaCompras %}
                 {% for roupas in listaCompras %}
                     <div class="carrinhooo" style="background-color: white;border: 50px;border-color: black;white-space: nowrap">
-                     <a href="{% url 'especificacoes' roupas.id %}" style="text-decoration: none; border: 0" >
+                     <a href="{% url 'especificacoesRoupa' roupas.id %}" style="text-decoration: none; border: 0" >
                         <div class="w3-quarter" style="display:inline-block;vertical-align:top;padding-right: 35px">
-                            <img src="{{ roupas.imagem.url }}" alt="" style="width:100%;height: 30px;width: auto">
+                            <img {% if roupas.foto %}src="{{ roupas.foto.url }}"{% endif %} alt="" style="width:100%;height: 30px;width: auto">
                         </div>
                         <div style="display:inline-block">
                             <small>{{ roupas.marca }} {{ roupas.tamanho }} - {{ roupas.preco }}€</small></a>
@@ -101,8 +101,8 @@
         {% if listaRoupa %}
             {% for roupas in listaRoupa %}
                 <div class="w3-quarter">
-                    <a href="{% url 'especificacoes' roupas.id %}" style="text-decoration: none; border: 0" >
-                    <img src="{{ roupas.imagem.url }}" alt="" style="width:100%;height: 300px;width: auto">
+                    <a href="{% url 'especificacoesRoupa' roupas.id %}" style="text-decoration: none; border: 0" >
+                    <img {% if roupas.foto %}src="{{ roupas.foto.url }}"{% endif %} alt="" style="width:100%;height: 300px;width: auto">
                     </a>
                     <h3>{{ roupas.marca }} {{ roupas.tamanho }}</h3>
                     <p>{{ roupas.preco }}€</p>
@@ -110,7 +110,7 @@
             {% endfor %}
             {% if request.user.is_authenticated %}
                 <div class="w3-quarter">
-                    <a href="{% url 'adicionaranuncio' %}" style="text-decoration: none; border: 0">
+                    <a href="{% url 'criarAnuncio' %}" style="text-decoration: none; border: 0">
                     <img src="{% static 'loja/novoanuncio.jpg' %}" alt="" style="width:100%;height: 300px;width: auto">
                     </a>
                     <h3></h3>
