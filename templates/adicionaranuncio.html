@@ -16,32 +16,14 @@
             <div class="container" style="align-content: center;background-color: white;border: 50px;border-color: black;white-space: nowrap">
                 <form action="{% url 'criarAnuncio' %}" method="post" enctype="multipart/form-data">
                     {% csrf_token %}
-                    <input type="text" placeholder="Marca" name="marca" required>
-                    <br>
-                    <br>
-                    <input type="text" placeholder="Tamanho" name="tamanho" required>
-                    <br>
-                    <br>
-                    <input type="number" placeholder="Preço €" name="preco" required>
-                    <br>
-                    <br>
-                    <input list="estado" name="estado" placeholder="Estado">
-                        <datalist id="condicoes">
-                            <option value="Ótima">
-                            <option value="Boa">
-                            <option value="Mais ou menos">
-                            <option value="Má">
-                            <option value="Muito má">
-                        </datalist>
-                    <br>
-                    <br>
-                    <textarea placeholder="Descrição" name="descricao" rows="4" cols="50"></textarea>
-                    <br>
-                    <br>
-                    <label>Fotografia</label>
-                    <input class="w3-bar-item w3-button" type="file" value="Submit" name="img" required>
-                    <br>
-                    <br>
+                    {{ form.as_p }}
+                    <datalist id="condicoes">
+                        <option value="Ótima">
+                        <option value="Boa">
+                        <option value="Mais ou menos">
+                        <option value="Má">
+                        <option value="Muito má">
+                    </datalist>
                     <input class="w3-bar-item w3-button" type="submit" value="Criar" style="font-size: large">
                     <br/>
                     <br>

@@ -7,34 +7,19 @@ from django.contrib.auth import authenticate, login, logout
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 
-import loja.models
+from .forms import AnuncioForm
 from loja.models import Usuario, Roupas, Checkout
 
 
 
 def index(request):
 
-    listaRoupa = Roupas.objects.all()
-
+    context = {'listaRoupa': Roupas.objects.all()}
     if request.user.is_authenticated:
-
-        usuario = get_object_or_404(Usuario, user=request.user.id)
-
-        if Checkout.objects.filter(usuario=usuario).exists():
-
-            carrinho = get_object_or_404(Checkout, usuario=usuario)
-            listaCompras = carrinho.roupas.all()
-
-            return render(request,'index.html',{'listaRoupa': listaRoupa, 'listaCompras':listaCompras})
-
-        else:
-
-            render(request, 'index.html', {'listaRoupa':listaRoupa})
-
-    else:
-
-        render(request, 'index.html',{'listaRoupa':listaRoupa} )
-
+        cart = Checkout.objects.filter(usuario__user=request.user).first()
+        if cart:
+            context['listaCompras'] = cart.roupas.all()
+    return render(request, 'index.html', context)
 
 
 def loginSite(request):
@@ -80,48 +65,25 @@ def logoutSite(request):
 def especificacoesRoupa(request, roupa_id):
 
     roupa = get_object_or_404(Roupas, pk=roupa_id)
-    usuario = None
-
-    if request.user.is_authenticated:
-
-        usuario = get_object_or_404(Usuario, pk=request.user.id)
-
-
-    emailUsuario = get_object_or_404(Usuario, pk=roupa.idCliente)
-    email = usuario.user.email
-
-    return render(request, 'especificacoes.html', {'roupa': roupa, 'usuario': usuario, 'email': email})
+    vendedor = get_object_or_404(Usuario.objects.select_related('user'), pk=roupa.idCliente)
+    return render(request, 'especificacoes.html', {
+        'roupa': roupa, 'email': vendedor.user.email,
+        'proprietario': request.user.pk == vendedor.user_id,
+    })
 
 
 @login_required(login_url='loginrequired')
 def criarAnuncio(request):
-    if request.method == "POST":
-        marca = request.POST['marca']
-        tamanho = request.POST['tamanho']
-        tipoRoupa = request.POST['tipoRoupa']
-        estado = request.POST['estado']
-        descricao = request.POST['descricao']
-        preco = request.POST['preco']
-        data = timezone.now()
-        usuari = request.user
-        usuario = get_object_or_404(Usuario, pk=usuari.id)
-        if request.FILES['img']:
-            foto = request.FILES['img']
-            ponto = foto.name.rfind('.')
-            extension = foto.name[ponto:]
-            nomefotografia = marca + tipoRoupa + request.user.username + extension
-            fs = FileSystemStorage()
-            if fs.exists(nomefotografia):
-                fs.delete(nomefotografia)
-            fs.save(nomefotografia, foto)
-
-        sp = loja.models.Roupas(marca=marca,
-                                    tamanho=tamanho,tipoRoupa=tipoRoupa,estado=estado, descricao=descricao,
-                                    preco=preco,data=data, imagem=nomefotografia, idCliente=usuario.id)
-
-        sp.save()
+    form = AnuncioForm(request.POST, request.FILES) if request.method == 'POST' else AnuncioForm()
+    if request.method == 'POST' and form.is_valid():
+        usuario = get_object_or_404(Usuario, user=request.user)
+        roupa = form.save(commit=False)
+        roupa.foto = form.cleaned_data['img']
+        roupa.idCliente = usuario.pk
+        roupa.data = timezone.now()
+        roupa.save()
         return HttpResponseRedirect(reverse('index'))
-    return render(request, 'adicionaranuncio.html')
+    return render(request, 'adicionaranuncio.html', {'form': form})
 
 
 @login_required(login_url='loginrequired')
